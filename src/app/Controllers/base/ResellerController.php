@@ -59,7 +59,8 @@ class ResellerController extends Controller
     public function do_generate_vouchers()
     {
         if (!session()->has('resellerlogged')) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Unauthorized']);
+            $this->session->setFlashdata('error', ['Unauthorized']);
+            return redirect()->to(base_url('/'));
         }
 
         $reseller_id = $_SESSION['id'];
@@ -77,7 +78,8 @@ class ResellerController extends Controller
                            ->getRow();
 
         if (!$package) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Package not found']);
+            $this->session->setFlashdata('error', ['Package not found']);
+            return redirect()->to(base_url('r/dashboard'));
         }
 
         // Generate vouchers
@@ -107,9 +109,7 @@ class ResellerController extends Controller
             }
         }
 
-        return $this->response->setJSON([
-            'success' => true,
-            'message' => "$generated vouchers generated successfully"
-        ]);
+        $this->session->setFlashdata('success', ["$generated vouchers generated successfully"]);
+        return redirect()->to(base_url('r/dashboard'));
     }
 }
