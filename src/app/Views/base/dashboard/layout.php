@@ -181,6 +181,22 @@
                                         class="side-menu__icon fe fe-activity"></i><span
                                         class="side-menu__label">Payment Report</span></a>
                             </li>
+
+                            <li class="sub-category" style="margin-top:15px">
+                                <h3><i class="fe fe-package"></i> Reseller Management</h3>
+                            </li>
+
+                            <li class="slide">
+                                <a class="side-menu__item" style="margin-bottom:-15px" data-bs-toggle="slide" href="packages"><i
+                                        class="side-menu__icon fe fe-box"></i><span
+                                        class="side-menu__label">Packages</span></a>
+                                <a class="side-menu__item" style="margin-bottom:-15px" data-bs-toggle="slide" href="resellers"><i
+                                        class="side-menu__icon fe fe-user-check"></i><span
+                                        class="side-menu__label">Resellers</span></a>
+                                <a class="side-menu__item" style="margin-bottom:-15px" data-bs-toggle="slide" href="vouchers"><i
+                                        class="side-menu__icon fe fe-tag"></i><span
+                                        class="side-menu__label">Vouchers</span></a>
+                            </li>
                             <br>
                             <small style="padding: 12px 30px 2px 20px;">v1.0 beta</small>
 <!-- 

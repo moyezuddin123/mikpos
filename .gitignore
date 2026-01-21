@@ -1,0 +1,36 @@
+# CI writable directories
+src/writable/cache/*
+src/writable/logs/*
+src/writable/session/*
+src/writable/uploads/*
+src/writable/debugbar/*
+
+# Keep the directories but ignore contents
+!src/writable/cache/.gitkeep
+!src/writable/logs/.gitkeep
+!src/writable/session/.gitkeep
+!src/writable/uploads/.gitkeep
+!src/writable/debugbar/.gitkeep
+
+# Composer
+vendor/
+composer.lock
+
+# Environment files
+.env
+.env.local
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak

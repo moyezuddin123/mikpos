@@ -78,6 +78,31 @@ if(isset($_SERVER['HTTP_HOST'])){
     $routes->add('u/pppprofiles', 'PPPController::ppp_profile');
     $routes->add('u/pppsecrets', 'PPPController::ppp_secret');
 
+    // Reseller Management
+    $routes->add('u/resellers', 'DashboardController::resellers');
+    $routes->add('u/add_reseller', 'DashboardController::add_reseller');
+    $routes->post('u/do_add_reseller', 'DashboardController::do_add_reseller');
+    $routes->post('u/do_delete_reseller', 'DashboardController::do_delete_reseller');
+
+    // Package Management
+    $routes->add('u/packages', 'DashboardController::packages');
+    $routes->add('u/add_package', 'DashboardController::add_package');
+    $routes->post('u/do_add_package', 'DashboardController::do_add_package');
+    $routes->post('u/do_delete_package', 'DashboardController::do_delete_package');
+
+    // Reseller Package Assignment
+    $routes->add('u/reseller_packages/(:num)', 'DashboardController::reseller_packages/$1');
+    $routes->post('u/do_assign_package', 'DashboardController::do_assign_package');
+    $routes->post('u/do_remove_reseller_package', 'DashboardController::do_remove_reseller_package');
+
+    // Voucher Management
+    $routes->add('u/vouchers', 'DashboardController::vouchers');
+
+    // Reseller Dashboard
+    $routes->add('r/dashboard', 'ResellerController::dashboard');
+    $routes->add('r/vouchers', 'ResellerController::vouchers');
+    $routes->post('r/do_generate_vouchers', 'ResellerController::do_generate_vouchers');
+
     //json data
     $routes->get('u/data/get_scheduler_by_name/(:any)', 'DataController::get_scheduler_by_name');
     $routes->get('u/data/get_ppp_active_by_name/(:any)', 'DataController::get_ppp_active_by_name');
