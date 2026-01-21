@@ -3,6 +3,9 @@
 use CodeIgniter\Controller;
 use App\Models\base\DashboardModel;
 use App\Models\base\ROSModel;
+use App\Models\base\ResellerModel;
+use App\Models\base\PackageModel;
+use App\Models\base\VoucherModel;
 use CodeIgniter\I18n\Time;
 use App\Libraries\RandomizeHelper;
 use App\Libraries\RouterosAPI;
@@ -14,6 +17,9 @@ class DashboardController extends Controller
         $this->session = session();
         $this->DashboardModel = new DashboardModel();
         $this->ROSModel = new ROSModel();
+        $this->ResellerModel = new ResellerModel();
+        $this->PackageModel = new PackageModel();
+        $this->VoucherModel = new VoucherModel();
 		$this->request = \Config\Services::request();
         $this->uri = $this->request->uri;
         $this->ros = new RouterosAPI();
@@ -29,10 +35,30 @@ class DashboardController extends Controller
 
         if(count($getuser) > 0)
         {
-            // set session
-            $sess_data = array('ownerlogged' => TRUE, 'uname' => $getuser[0]->username, 'id' => $getuser[0]->id);
-            $this->session->set($sess_data);
-            return redirect()->to(base_url('router/list'));
+            $user = $getuser[0];
+            
+            // Check user role
+            if (isset($user->role) && $user->role === 'reseller') {
+                // Reseller login
+                $sess_data = array(
+                    'resellerlogged' => TRUE,
+                    'uname' => $user->username,
+                    'id' => $user->id,
+                    'role' => 'reseller'
+                );
+                $this->session->set($sess_data);
+                return redirect()->to(base_url('r/dashboard'));
+            } else {
+                // Admin login
+                $sess_data = array(
+                    'ownerlogged' => TRUE,
+                    'uname' => $user->username,
+                    'id' => $user->id,
+                    'role' => 'admin'
+                );
+                $this->session->set($sess_data);
+                return redirect()->to(base_url('router/list'));
+            }
 
         }
         else
@@ -1367,6 +1393,182 @@ class DashboardController extends Controller
             return redirect()->to(base_url('u/paymentsettings'));
         }
         
+    }
+
+    // Reseller Management
+    public function resellers()
+    {
+        if (!session()->has('routerlogged')) {
+            return redirect()->to(base_url('/'));
+        }
+
+        $data['resellers'] = $this->ResellerModel->getResellers($_SESSION['id']);
+        $data['title'] = 'Manage Resellers';
+        $data['view'] = 'base/dashboard/reseller/list';
+        return view('base/dashboard/layout', $data);
+    }
+
+    public function add_reseller()
+    {
+        if (!session()->has('routerlogged')) {
+            return redirect()->to(base_url('/'));
+        }
+
+        $data['title'] = 'Add Reseller';
+        $data['view'] = 'base/dashboard/reseller/add';
+        return view('base/dashboard/layout', $data);
+    }
+
+    public function do_add_reseller()
+    {
+        $data = [
+            'username' => $this->request->getPost('username'),
+            'email' => $this->request->getPost('email'),
+            'password' => md5($this->request->getPost('password')),
+            'role' => 'reseller'
+        ];
+
+        $save = $this->ResellerModel->createReseller($data);
+        if ($save) {
+            $this->session->setFlashdata('success', ['Reseller created successfully']);
+            return redirect()->to(base_url('u/resellers'));
+        } else {
+            $this->session->setFlashdata('error', ['Failed to create reseller']);
+            return redirect()->to(base_url('u/add_reseller'));
+        }
+    }
+
+    public function do_delete_reseller()
+    {
+        $reseller_id = $this->request->getPost('reseller_id');
+        $save = $this->ResellerModel->deleteReseller($reseller_id);
+        if ($save) {
+            $this->session->setFlashdata('success', ['Reseller deleted successfully']);
+        } else {
+            $this->session->setFlashdata('error', ['Failed to delete reseller']);
+        }
+        return redirect()->to(base_url('u/resellers'));
+    }
+
+    // Package Management
+    public function packages()
+    {
+        if (!session()->has('routerlogged')) {
+            return redirect()->to(base_url('/'));
+        }
+
+        $data['packages'] = $this->PackageModel->getPackagesByRouter($_SESSION['router_id'], $_SESSION['id']);
+        $data['title'] = 'Manage Packages';
+        $data['view'] = 'base/dashboard/package/list';
+        return view('base/dashboard/layout', $data);
+    }
+
+    public function add_package()
+    {
+        if (!session()->has('routerlogged')) {
+            return redirect()->to(base_url('/'));
+        }
+
+        $data['title'] = 'Add Package';
+        $data['view'] = 'base/dashboard/package/add';
+        return view('base/dashboard/layout', $data);
+    }
+
+    public function do_add_package()
+    {
+        $data = [
+            'user_id' => $_SESSION['id'],
+            'router_id' => $_SESSION['router_id'],
+            'package_name' => $this->request->getPost('package_name'),
+            'package_type' => $this->request->getPost('package_type'),
+            'profile_name' => $this->request->getPost('profile_name'),
+            'price' => $this->request->getPost('price'),
+            'validity_days' => $this->request->getPost('validity_days'),
+            'description' => $this->request->getPost('description'),
+            'status' => 'active'
+        ];
+
+        $save = $this->PackageModel->insert($data);
+        if ($save) {
+            $this->session->setFlashdata('success', ['Package created successfully']);
+            return redirect()->to(base_url('u/packages'));
+        } else {
+            $this->session->setFlashdata('error', ['Failed to create package']);
+            return redirect()->to(base_url('u/add_package'));
+        }
+    }
+
+    public function do_delete_package()
+    {
+        $package_id = $this->request->getPost('package_id');
+        $save = $this->PackageModel->delete($package_id);
+        if ($save) {
+            $this->session->setFlashdata('success', ['Package deleted successfully']);
+        } else {
+            $this->session->setFlashdata('error', ['Failed to delete package']);
+        }
+        return redirect()->to(base_url('u/packages'));
+    }
+
+    // Reseller Package Assignment
+    public function reseller_packages($reseller_id)
+    {
+        if (!session()->has('routerlogged')) {
+            return redirect()->to(base_url('/'));
+        }
+
+        $data['reseller'] = $this->ResellerModel->getResellerById($reseller_id);
+        $data['assigned_packages'] = $this->ResellerModel->getResellerPackages($reseller_id);
+        $data['all_packages'] = $this->PackageModel->getActivePackages($_SESSION['id']);
+        $data['reseller_id'] = $reseller_id;
+        $data['title'] = 'Assign Packages to Reseller';
+        $data['view'] = 'base/dashboard/reseller/packages';
+        return view('base/dashboard/layout', $data);
+    }
+
+    public function do_assign_package()
+    {
+        $data = [
+            'reseller_id' => $this->request->getPost('reseller_id'),
+            'package_id' => $this->request->getPost('package_id'),
+            'reseller_price' => $this->request->getPost('reseller_price'),
+            'status' => 'active'
+        ];
+
+        $save = $this->ResellerModel->assignPackageToReseller($data);
+        if ($save) {
+            $this->session->setFlashdata('success', ['Package assigned to reseller successfully']);
+        } else {
+            $this->session->setFlashdata('error', ['Failed to assign package']);
+        }
+        return redirect()->to(base_url('u/reseller_packages/' . $data['reseller_id']));
+    }
+
+    public function do_remove_reseller_package()
+    {
+        $reseller_id = $this->request->getPost('reseller_id');
+        $package_id = $this->request->getPost('package_id');
+        
+        $save = $this->ResellerModel->removePackageFromReseller($reseller_id, $package_id);
+        if ($save) {
+            $this->session->setFlashdata('success', ['Package removed from reseller']);
+        } else {
+            $this->session->setFlashdata('error', ['Failed to remove package']);
+        }
+        return redirect()->to(base_url('u/reseller_packages/' . $reseller_id));
+    }
+
+    // Voucher Management
+    public function vouchers()
+    {
+        if (!session()->has('routerlogged')) {
+            return redirect()->to(base_url('/'));
+        }
+
+        $data['vouchers'] = $this->VoucherModel->getVouchersByOwner($_SESSION['id'], $_SESSION['router_id']);
+        $data['title'] = 'Manage Vouchers';
+        $data['view'] = 'base/dashboard/voucher/list';
+        return view('base/dashboard/layout', $data);
     }
 
     public function e404() {

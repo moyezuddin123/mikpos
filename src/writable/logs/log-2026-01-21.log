@@ -1,0 +1,15 @@
+CRITICAL - 2026-01-21 20:53:05 --> Optional parameter $verbs declared before required parameter $to is implicitly treated as a required parameter
+#0 /home/runner/work/mikpos/mikpos/src/system/Autoloader/Autoloader.php(365): CodeIgniter\Debug\Exceptions->errorHandler()
+#1 /home/runner/work/mikpos/mikpos/src/system/Autoloader/Autoloader.php(365): require_once()
+#2 /home/runner/work/mikpos/mikpos/src/system/Autoloader/Autoloader.php(296): CodeIgniter\Autoloader\Autoloader->requireFile()
+#3 /home/runner/work/mikpos/mikpos/src/system/Autoloader/Autoloader.php(258): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+#4 /home/runner/work/mikpos/mikpos/src/system/Config/Services.php(684): CodeIgniter\Autoloader\Autoloader->loadClass()
+#5 /home/runner/work/mikpos/mikpos/src/system/Config/BaseService.php(123): CodeIgniter\Config\Services::routes()
+#6 /home/runner/work/mikpos/mikpos/src/system/Config/Services.php(681): CodeIgniter\Config\BaseService::getSharedInstance()
+#7 /home/runner/work/mikpos/mikpos/src/app/Config/Routes.php(4): CodeIgniter\Config\Services::routes()
+#8 /home/runner/work/mikpos/mikpos/src/system/CodeIgniter.php(772): require('...')
+#9 /home/runner/work/mikpos/mikpos/src/system/CodeIgniter.php(358): CodeIgniter\CodeIgniter->tryToRouteIt()
+#10 /home/runner/work/mikpos/mikpos/src/system/CodeIgniter.php(306): CodeIgniter\CodeIgniter->handleRequest()
+#11 /home/runner/work/mikpos/mikpos/src/system/CLI/Console.php(86): CodeIgniter\CodeIgniter->run()
+#12 /home/runner/work/mikpos/mikpos/src/spark(57): CodeIgniter\CLI\Console->run()
+#13 {main}
